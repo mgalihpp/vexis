@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { compactSol, compactUsd, duration, formatPrice, fullDuration, timeAgo, utcStamp } from "../money";
 import {
+  type AccountPortfolio,
   type ActivePool,
   type ActivePosition,
   activityRows,
@@ -12,6 +13,8 @@ import {
   dailyBuckets,
   fdvAt,
   inRange,
+  mergePortfolios,
+  mergeTransactions,
   monthCalendar,
   openedAt,
   type PoolMeta,
@@ -488,5 +491,65 @@ describe("timezone offset", () => {
   test("offset 0 matches the old UTC behaviour", () => {
     const closed = [pos("2026-10-30T20:00:00Z", 1)];
     expect(summarize(closed, "sol", 0)).toEqual(summarize(closed, "sol"));
+  });
+});
+
+describe("merging a wallet with its HawkFi accounts", () => {
+  const account = (wallet: string, over: Partial<AccountPortfolio>): AccountPortfolio => ({
+    wallet,
+    fetchedAt: 1000,
+    solPrice: null,
+    closed: [],
+    closedPools: [],
+    active: [],
+    allTime: { closedPositions: 0, sol: 0, usd: 0 },
+    closedProgress: { loaded: 0, total: 0, running: false },
+    ...over,
+  });
+  const main = account("main", {
+    fetchedAt: 2000,
+    closed: [pos("2026-11-03T00:00:00Z", 2)],
+    closedPools: [{ ...pool, address: "pool" }],
+    active: [{ ...pool, positions: [active(-1950, -1930, 0.0007, "2026-11-02T00:00:00Z")] }],
+    allTime: { closedPositions: 273, sol: 9, usd: 231 },
+    closedProgress: { loaded: 4, total: 4, running: false },
+  });
+  const hawk = account("hawk", {
+    solPrice: 95,
+    closed: [pos("2026-11-01T00:00:00Z", -1)],
+    closedPools: [{ ...pool, address: "pool" }],
+    active: [{ ...pool, positions: [active(-1960, -1940, 0.0006, "2026-11-01T00:00:00Z")] }],
+    allTime: { closedPositions: 58, sol: 0.8, usd: -11 },
+    closedProgress: { loaded: 1, total: 3, running: true },
+  });
+  const merged = mergePortfolios(main, [hawk], { status: "found", accounts: ["hawk"] });
+
+  test("keeps one row per pool, with every account's positions in it, oldest first", () => {
+    expect(merged.active.map((p) => p.address)).toEqual(["pool"]);
+    expect(merged.active[0]?.positions.map((p) => p.address)).toEqual(["a-1960", "a-1950"]);
+    expect(merged.closedPools.map((p) => p.address)).toEqual(["pool"]);
+  });
+
+  test("adds up closed positions, Meteora's all-time totals and load progress", () => {
+    expect(merged.closed.map((p) => p.closedAt)).toEqual([at("2026-11-01T00:00:00Z"), at("2026-11-03T00:00:00Z")]);
+    expect(merged.allTime).toEqual({ closedPositions: 331, sol: 9.8, usd: 220 });
+    expect(merged.closedProgress).toEqual({ loaded: 5, total: 7, running: true });
+  });
+
+  test("names the page after the wallet and keeps the oldest fetch and the first known SOL price", () => {
+    expect(merged).toMatchObject({ wallet: "main", fetchedAt: 1000, solPrice: 95 });
+  });
+
+  test("merges transaction histories and their progress", () => {
+    const history = (position: string) => ({ position, pool: "pool", openedAt: 1, closedAt: null, events: [] });
+    expect(
+      mergeTransactions([
+        { histories: [history("a")], progress: { loaded: 1, total: 1, running: false } },
+        { histories: [history("b")], progress: { loaded: 1, total: 2, running: true } },
+      ]),
+    ).toEqual({
+      histories: [history("a"), history("b")],
+      progress: { loaded: 2, total: 3, running: true },
+    });
   });
 });

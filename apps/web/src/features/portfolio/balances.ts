@@ -118,3 +118,8 @@ export function balancesView(data: WalletBalances, solPrice: number | null): Bal
 export const NATIVE_SOL_KEY = "SOL";
 
 export const balanceMint = (key: string) => (key === NATIVE_SOL_KEY ? SOL_MINT : key);
+
+export const mergeBalances = (all: WalletBalances[]): WalletBalances => ({
+  balances: all.flatMap((w) => w.balances),
+  tokens: [...new Map(all.flatMap((w) => w.tokens).map((t) => [t.mint, t])).values()],
+});

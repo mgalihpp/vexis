@@ -1,4 +1,4 @@
-import { useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { ChevronDownIcon, CopyIcon, ExternalLinkIcon, SaveIcon, SearchIcon, StarIcon } from "lucide-react";
 import { type FormEvent, type ReactNode, useState } from "react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -52,7 +52,32 @@ export function WalletSearch({
   );
 }
 
-export function WalletBar({ wallet }: { wallet: string }) {
+function HawkfiToggle() {
+  const { hawkfi } = useSearch({ from: "/portfolio/$wallet" });
+  // No `from`, like the currency toggle, so the switch keeps the current tab.
+  const navigate = useNavigate();
+  return (
+    <label className="flex shrink-0 cursor-pointer items-center gap-1.5" title="HawkFi accounts">
+      <img src="/links/hawkfi.png" alt="HawkFi" className={`size-4 rounded-full ${hawkfi ? "" : "opacity-50"}`} />
+      <button
+        type="button"
+        role="switch"
+        aria-checked={hawkfi}
+        aria-label="Include HawkFi accounts"
+        onClick={() =>
+          navigate({ to: ".", search: (prev) => ({ ...prev, hawkfi: !hawkfi }), replace: true, resetScroll: false })
+        }
+        className={`relative h-4 w-7.25 rounded-full transition-colors ${hawkfi ? "bg-brand" : "bg-foreground/15"}`}
+      >
+        <span
+          className={`absolute top-0.5 size-3.25 rounded-full bg-white shadow transition-[left] ${hawkfi ? "left-[0.9rem]" : "left-0.5"}`}
+        />
+      </button>
+    </label>
+  );
+}
+
+export function WalletBar({ wallet, hawkfi }: { wallet: string; hawkfi: string[] }) {
   const navigate = useNavigate();
   const currency = useSettings((s) => s.currency);
   const { favorites, recent, toggleFavorite } = useWallets();
@@ -88,6 +113,22 @@ export function WalletBar({ wallet }: { wallet: string }) {
               <ExternalLinkIcon className="size-2.75" />
             </a>
           </div>
+          {hawkfi.length > 0 && (
+            <>
+              <p className="px-0.75 pt-1.5 pb-0.75 text-[0.625rem] text-muted-foreground">HawkFi accounts</p>
+              {hawkfi.map((account) => (
+                <Link
+                  key={account}
+                  to="/portfolio/$wallet"
+                  params={{ wallet: account }}
+                  search={{ currency }}
+                  className="flex w-full items-center rounded px-0.75 py-1.25 text-xs hover:bg-muted"
+                >
+                  {shortAddr(account)}
+                </Link>
+              ))}
+            </>
+          )}
           <p className="px-0.75 pt-1.5 pb-0.75 text-[0.625rem] text-muted-foreground">Favorites and recent</p>
           {others.length === 0 && <p className="px-0.75 py-1.5 text-xs text-muted-foreground">No other wallets yet.</p>}
           {others.map((w) => (
@@ -104,20 +145,23 @@ export function WalletBar({ wallet }: { wallet: string }) {
         </PopoverContent>
       </Popover>
 
-      <WalletSearch
-        className="w-64"
-        action={
-          <button
-            type="button"
-            aria-label={isFavorite ? "Remove from favorites" : "Add to favorites"}
-            aria-pressed={isFavorite}
-            onClick={() => toggleFavorite(wallet)}
-            className={`mr-2 shrink-0 hover:text-foreground ${isFavorite ? "text-brand" : "text-muted-foreground"}`}
-          >
-            <SaveIcon className="size-2.75" />
-          </button>
-        }
-      />
+      <div className="flex min-w-0 items-center gap-2.5">
+        {hawkfi.length > 0 && <HawkfiToggle />}
+        <WalletSearch
+          className="w-64"
+          action={
+            <button
+              type="button"
+              aria-label={isFavorite ? "Remove from favorites" : "Add to favorites"}
+              aria-pressed={isFavorite}
+              onClick={() => toggleFavorite(wallet)}
+              className={`mr-2 shrink-0 hover:text-foreground ${isFavorite ? "text-brand" : "text-muted-foreground"}`}
+            >
+              <SaveIcon className="size-2.75" />
+            </button>
+          }
+        />
+      </div>
     </div>
   );
 }

@@ -11,13 +11,13 @@ import {
   writePoolCache,
 } from "./closed-history.server";
 import type {
+  AccountPortfolio,
   ActiveAmounts,
   ActivePool,
   ActivePosition,
   Amounts,
   ClosedPosition,
   PoolMeta,
-  Portfolio,
   PositionEvent,
   Token,
   Transactions,
@@ -341,7 +341,7 @@ export const loadOpenPositions = (wallet: string): Promise<WatchPosition[]> =>
   );
 
 /** Everything on the page except the closed positions themselves. */
-type BaseSnapshot = Omit<Portfolio, "closed" | "closedProgress"> & { pools: ClosedPoolInfo[] };
+type BaseSnapshot = Omit<AccountPortfolio, "closed" | "closedProgress"> & { pools: ClosedPoolInfo[] };
 
 const bases = new Map<string, { at: number; value: Promise<BaseSnapshot> }>();
 
@@ -428,7 +428,7 @@ async function snapshot(wallet: string) {
   return { base, cache, job };
 }
 
-function compose({ pools, ...base }: BaseSnapshot, cache: PoolCache): Portfolio {
+function compose({ pools, ...base }: BaseSnapshot, cache: PoolCache): AccountPortfolio {
   return {
     ...base,
     // The pair comes from the pool, since positions cached on disk keep the name from when they were fetched.
@@ -444,7 +444,7 @@ function compose({ pools, ...base }: BaseSnapshot, cache: PoolCache): Portfolio 
 }
 
 /** Returns once the base snapshot is ready, with whatever closed positions are cached so far. */
-export async function loadPortfolio(wallet: string): Promise<Portfolio> {
+export async function loadPortfolio(wallet: string): Promise<AccountPortfolio> {
   const { base, cache } = await snapshot(wallet);
   return compose(base, cache);
 }
