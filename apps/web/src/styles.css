@@ -161,23 +161,23 @@
 :root {
   /* Token Y / SOL accent on the analytics page. */
   --sol: #9b6bff;
-  --background: oklch(0.955 0.004 100);
-  --foreground: oklch(0.25 0.01 285);
-  --card: oklch(0.982 0.003 100);
-  --card-foreground: oklch(0.25 0.01 285);
-  --popover: oklch(0.982 0.003 100);
-  --popover-foreground: oklch(0.25 0.01 285);
+  --background: oklch(0.945 0.006 280);
+  --foreground: oklch(0.24 0.008 285);
+  --card: oklch(0.98 0.003 285);
+  --card-foreground: oklch(0.24 0.008 285);
+  --popover: oklch(0.98 0.003 285);
+  --popover-foreground: oklch(0.24 0.008 285);
   --primary: oklch(0.21 0.006 285.885);
   --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.925 0.004 100);
+  --secondary: oklch(0.92 0.006 280);
   --secondary-foreground: oklch(0.21 0.006 285.885);
-  --muted: oklch(0.925 0.004 100);
+  --muted: oklch(0.92 0.006 280);
   --muted-foreground: oklch(0.5 0.014 285);
-  --accent: oklch(0.925 0.004 100);
+  --accent: oklch(0.92 0.006 280);
   --accent-foreground: oklch(0.21 0.006 285.885);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.88 0.005 100);
-  --input: oklch(0.88 0.005 100);
+  --border: oklch(0.88 0.007 280);
+  --input: oklch(0.88 0.007 280);
   --ring: oklch(0.705 0.015 286.067);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
@@ -186,19 +186,19 @@
   --chart-5: oklch(0.269 0 0);
   --radius: 0.45rem;
   --texture-ink: 0.35;
-  /* Light theme: a deeper lime so brand text stays readable on white. */
-  --brand: oklch(0.55 0.16 131);
-  --brand-foreground: oklch(0.985 0 0);
-  /* Profit/loss values clear 4.5:1 on their own tinted calendar cells (WCAG AA). */
-  --profit: oklch(0.48 0.12 160);
-  --loss: oklch(0.5 0.19 25);
-  --sidebar: oklch(0.935 0.004 100);
-  --sidebar-foreground: oklch(0.25 0.01 285);
+  /* Light theme: bright lime like dark mode, with dark text on brand fills. */
+  --brand: oklch(0.76 0.2 128);
+  --brand-foreground: oklch(0.18 0 0);
+  /* Bright on purpose, to match dark mode: 2.7:1 (profit) and 3.2:1 (loss) on their tinted cells, below WCAG AA. */
+  --profit: oklch(0.63 0.17 158);
+  --loss: oklch(0.64 0.2 22);
+  --sidebar: oklch(0.93 0.005 280);
+  --sidebar-foreground: oklch(0.24 0.008 285);
   --sidebar-primary: oklch(0.21 0.006 285.885);
   --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.9 0.005 100);
+  --sidebar-accent: oklch(0.9 0.006 280);
   --sidebar-accent-foreground: oklch(0.21 0.006 285.885);
-  --sidebar-border: oklch(0.88 0.005 100);
+  --sidebar-border: oklch(0.88 0.007 280);
   --sidebar-ring: oklch(0.705 0.015 286.067);
 }
 
@@ -249,8 +249,8 @@
   --muted: oklch(0.967 0.001 286.375);
   --muted-foreground: oklch(0.552 0.016 285.938);
   --border: oklch(0.92 0.004 286.32);
-  --profit: oklch(0.48 0.12 160);
-  --loss: oklch(0.5 0.19 25);
+  --profit: oklch(0.63 0.17 158);
+  --loss: oklch(0.64 0.2 22);
   --texture-ink: 0.35;
   color-scheme: light;
 }
