@@ -8,27 +8,33 @@ const POLL_MS = 2000;
 
 export const pricesQuery = queryOptions({ queryKey: ["prices"], queryFn: () => trpc.portfolio.prices.query() });
 
-export const portfolioQuery = (wallet: string) =>
+/** `hawkfi` merges the wallet's HawkFi accounts into every tab. */
+export interface WalletView {
+  wallet: string;
+  hawkfi: boolean;
+}
+
+export const portfolioQuery = ({ wallet, hawkfi }: WalletView) =>
   queryOptions({
-    queryKey: ["portfolio", wallet],
-    queryFn: () => trpc.portfolio.get.query({ wallet }),
+    queryKey: ["portfolio", wallet, hawkfi],
+    queryFn: () => trpc.portfolio.get.query({ wallet, hawkfi }),
     refetchInterval: (q) => (q.state.data?.closedProgress.running ? POLL_MS : LIVE_MS),
   });
 
-export const transactionsQuery = (wallet: string) =>
+export const transactionsQuery = ({ wallet, hawkfi }: WalletView) =>
   queryOptions({
-    queryKey: ["transactions", wallet],
-    queryFn: () => trpc.portfolio.transactions.query({ wallet }),
+    queryKey: ["transactions", wallet, hawkfi],
+    queryFn: () => trpc.portfolio.transactions.query({ wallet, hawkfi }),
     refetchInterval: (q) => (q.state.data?.progress.running ? POLL_MS : LIVE_MS),
   });
 
 // Settles a server failure into the result so it shows inside the table. A network failure still rejects, so
 // Query retries it.
-export const balancesQuery = (wallet: string) =>
+export const balancesQuery = ({ wallet, hawkfi }: WalletView) =>
   queryOptions({
-    queryKey: ["balances", wallet],
+    queryKey: ["balances", wallet, hawkfi],
     queryFn: (): Promise<BalancesResult> =>
-      trpc.portfolio.balances.query({ wallet }).then(
+      trpc.portfolio.balances.query({ wallet, hawkfi }).then(
         (balances) => ({ ok: true, balances }),
         (e: unknown) => {
           if (isNetworkError(e)) throw e;

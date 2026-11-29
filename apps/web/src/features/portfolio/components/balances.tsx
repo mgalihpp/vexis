@@ -5,7 +5,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { type BalanceRow, type BalanceValue, balancesView, type WalletBalances } from "../balances";
 import { compactUsd, formatAmount, formatPrice, money, pct, tone } from "../money";
 import type { Currency } from "../portfolio";
-import { balancesQuery } from "../portfolio.queries";
+import { balancesQuery, type WalletView } from "../portfolio.queries";
 import { CurrencyToggle } from "./currency-toggle";
 import { OrganicScore, TokenIcon } from "./pool-identity";
 
@@ -20,7 +20,7 @@ const show = (v: BalanceValue, currency: Currency) => {
   return n === null ? NONE : money(n, currency);
 };
 
-type BalancesProps = { wallet: string; solPrice: number | null; currency: Currency };
+type BalancesProps = { view: WalletView; solPrice: number | null; currency: Currency };
 
 export function Balances(props: BalancesProps) {
   return (
@@ -37,8 +37,8 @@ export function Balances(props: BalancesProps) {
   );
 }
 
-function BalancesResultView({ wallet, solPrice, currency }: BalancesProps) {
-  const { data: r } = useSuspenseQuery(balancesQuery(wallet));
+function BalancesResultView({ view, solPrice, currency }: BalancesProps) {
+  const { data: r } = useSuspenseQuery(balancesQuery(view));
   if (r.ok) return <BalancesTable balances={r.balances} solPrice={solPrice} currency={currency} />;
   return (
     <Frame>

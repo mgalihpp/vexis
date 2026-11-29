@@ -15,7 +15,7 @@ import { useWallets } from "@/stores/wallets";
 const RANGE_IDS = RANGE_PRESETS.map((p) => p.id) as [RangePreset, ...RangePreset[]];
 const IsoDay = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 
-const defaults = { currency: "sol", range: "all" } as const;
+const defaults = { currency: "sol", range: "all", hawkfi: true } as const;
 
 // Every child tab reads these, so filters survive switching tabs.
 const PortfolioSearch = z.object({
@@ -24,14 +24,16 @@ const PortfolioSearch = z.object({
   from: IsoDay.optional().catch(undefined),
   to: IsoDay.optional().catch(undefined),
   pairs: z.array(z.string()).optional().catch(undefined),
+  hawkfi: z.boolean().default(defaults.hawkfi).catch(defaults.hawkfi),
 });
 
 export const Route = createFileRoute("/portfolio/$wallet")({
   validateSearch: PortfolioSearch,
   search: { middlewares: [stripSearchParams(defaults)] },
-  loader: async ({ params, context }) => {
+  loaderDeps: ({ search }) => ({ hawkfi: search.hawkfi }),
+  loader: async ({ params, context, deps }) => {
     if (!WalletAddress.safeParse(params.wallet).success) throw notFound();
-    await context.queryClient.ensureQueryData(portfolioQuery(params.wallet));
+    await context.queryClient.ensureQueryData(portfolioQuery({ wallet: params.wallet, hawkfi: deps.hawkfi }));
   },
   head: ({ params }) => ({
     meta: [{ title: `${params.wallet.slice(0, 4)}…${params.wallet.slice(-4)} | Portfolio | Vexis` }],
@@ -82,7 +84,7 @@ function PortfolioLayout() {
 
   return (
     <div className="flex h-full flex-col">
-      <WalletBar wallet={wallet} />
+      <WalletBar wallet={wallet} hawkfi={portfolio.hawkfi} />
       <nav ref={nav} className="flex shrink-0 overflow-x-auto border-b px-2">
         {TABS.map((tab) => (
           <Link
@@ -109,6 +111,9 @@ function PortfolioLayout() {
           </div>
         )}
         <div className={`flex min-h-0 flex-1 flex-col px-2 ${ownToolbar ? "pt-2" : ""} ${pagedTable ? "" : "pb-3.25"}`}>
+          {portfolio.hawkfi === null && (
+            <Notice>Could not check this wallet for HawkFi accounts, so this shows the wallet alone.</Notice>
+          )}
           {running ? (
             <Notice>
               Loading closed positions: {loaded} of {total} pools. Totals are partial until this finishes.

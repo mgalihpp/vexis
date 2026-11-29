@@ -11,7 +11,8 @@ const route = getRouteApi("/portfolio/$wallet");
 /** The wallet in the URL's portfolio, which the layout's loader put in the cache. */
 export function usePortfolio() {
   const { wallet } = route.useParams();
-  return useSuspenseQuery(portfolioQuery(wallet)).data;
+  const { hawkfi } = route.useSearch();
+  return useSuspenseQuery(portfolioQuery({ wallet, hawkfi })).data;
 }
 
 /** The loaded portfolio narrowed by the date range and pair filter in the URL. */

@@ -116,7 +116,12 @@ export interface Portfolio {
   allTime: { closedPositions: number; sol: number; usd: number };
   /** Closed pools whose positions are loaded. */
   closedProgress: LoadProgress;
+  /** The wallet's HawkFi accounts, whether or not they are merged in; null when the lookup failed. */
+  hawkfi: string[] | null;
 }
+
+/** One address's portfolio, before its HawkFi accounts are merged in. */
+export type AccountPortfolio = Omit<Portfolio, "hawkfi">;
 
 /** `loaded` of `total` items are in; `running` while a background fetch is in flight. */
 export interface LoadProgress {
@@ -623,6 +628,64 @@ export interface Transactions {
   histories: PositionHistory[];
   progress: LoadProgress;
 }
+
+// ---------- Merging a wallet with its HawkFi accounts ----------
+
+const uniqueBy = <T>(items: T[], key: (item: T) => string) => [...new Map(items.map((i) => [key(i), i])).values()];
+
+const sumProgress = (all: LoadProgress[]): LoadProgress => ({
+  loaded: all.reduce((n, p) => n + p.loaded, 0),
+  total: all.reduce((n, p) => n + p.total, 0),
+  running: all.some((p) => p.running),
+});
+
+/** One view over several addresses; `main` names the page. Each address owns its own positions, so totals add up. */
+export function mergePortfolios(
+  main: AccountPortfolio,
+  others: AccountPortfolio[],
+  hawkfi: string[] | null,
+): Portfolio {
+  const all = [main, ...others];
+  const active = new Map<string, ActivePool>();
+  for (const pool of all.flatMap((p) => p.active)) {
+    const seen = active.get(pool.address);
+    active.set(pool.address, seen ? { ...seen, positions: [...seen.positions, ...pool.positions] } : pool);
+  }
+  for (const [address, pool] of active)
+    active.set(address, {
+      ...pool,
+      positions: uniqueBy(pool.positions, (p) => p.address).sort((a, b) => (a.openedAt ?? 0) - (b.openedAt ?? 0)),
+    });
+  return {
+    wallet: main.wallet,
+    fetchedAt: Math.min(...all.map((p) => p.fetchedAt)),
+    solPrice: all.find((p) => p.solPrice !== null)?.solPrice ?? null,
+    closed: uniqueBy(
+      all.flatMap((p) => p.closed),
+      (p) => p.address,
+    ).sort((a, b) => a.closedAt - b.closedAt),
+    closedPools: uniqueBy(
+      all.flatMap((p) => p.closedPools),
+      (p) => p.address,
+    ),
+    active: [...active.values()],
+    allTime: {
+      closedPositions: all.reduce((n, p) => n + p.allTime.closedPositions, 0),
+      sol: all.reduce((n, p) => n + p.allTime.sol, 0),
+      usd: all.reduce((n, p) => n + p.allTime.usd, 0),
+    },
+    closedProgress: sumProgress(all.map((p) => p.closedProgress)),
+    hawkfi,
+  };
+}
+
+export const mergeTransactions = (all: Transactions[]): Transactions => ({
+  histories: uniqueBy(
+    all.flatMap((t) => t.histories),
+    (h) => h.position,
+  ),
+  progress: sumProgress(all.map((t) => t.progress)),
+});
 
 /** What a transaction row needs from its pool; a closed pool has no FDV. */
 export type TransactionPool = PoolMeta & { fdv: number | null };

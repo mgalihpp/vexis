@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { type BalanceToken, balanceMint, balancesView, type WalletBalances } from "../balances";
+import { type BalanceToken, balanceMint, balancesView, mergeBalances, type WalletBalances } from "../balances";
 import { formatAmount } from "../money";
 import { SOL_MINT } from "../portfolio";
 
@@ -121,4 +121,12 @@ test("formatAmount keeps tiny amounts visible and trims large ones", () => {
   expect(formatAmount(0.000543)).toBe("0.000543");
   expect(formatAmount(1234.56789)).toBe("1,234.568");
   expect(formatAmount(2)).toBe("2");
+});
+
+test("merged wallets add up a mint they both hold, such as SOL a HawkFi account keeps wrapped", () => {
+  const hawk: WalletBalances = { balances: [{ mint: "sol", amount: 1 }], tokens: [token("sol", { price: 150 })] };
+  const view = balancesView(mergeBalances([wallet, hawk]), SOL_PRICE);
+  const sol = view.groups[0]?.rows.find((r) => r.token.mint === "sol");
+  expect(sol?.amount).toBe(3);
+  expect(sol?.value.usd).toBe(450);
 });
