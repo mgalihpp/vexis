@@ -52,7 +52,6 @@ export function WalletSearch({
   );
 }
 
-/** Merges the wallet's HawkFi accounts into every tab, through the `hawkfi` search param. */
 function HawkfiToggle() {
   const { hawkfi } = useSearch({ from: "/portfolio/$wallet" });
   // No `from`, like the currency toggle, so the switch keeps the current tab.
@@ -78,7 +77,7 @@ function HawkfiToggle() {
   );
 }
 
-export function WalletBar({ wallet, hawkfi }: { wallet: string; hawkfi: string[] | null }) {
+export function WalletBar({ wallet, hawkfi }: { wallet: string; hawkfi: string[] }) {
   const navigate = useNavigate();
   const currency = useSettings((s) => s.currency);
   const { favorites, recent, toggleFavorite } = useWallets();
@@ -114,7 +113,7 @@ export function WalletBar({ wallet, hawkfi }: { wallet: string; hawkfi: string[]
               <ExternalLinkIcon className="size-2.75" />
             </a>
           </div>
-          {hawkfi && hawkfi.length > 0 && (
+          {hawkfi.length > 0 && (
             <>
               <p className="px-0.75 pt-1.5 pb-0.75 text-[0.625rem] text-muted-foreground">HawkFi accounts</p>
               {hawkfi.map((account) => (
@@ -147,7 +146,7 @@ export function WalletBar({ wallet, hawkfi }: { wallet: string; hawkfi: string[]
       </Popover>
 
       <div className="flex min-w-0 items-center gap-2.5">
-        {hawkfi && hawkfi.length > 0 && <HawkfiToggle />}
+        {hawkfi.length > 0 && <HawkfiToggle />}
         <WalletSearch
           className="w-64"
           action={

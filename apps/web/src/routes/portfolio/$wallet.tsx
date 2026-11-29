@@ -5,7 +5,7 @@ import { CurrencyToggle } from "@/features/portfolio/components/currency-toggle"
 import { Notice } from "@/features/portfolio/components/notice";
 import { PairFilter, RangePicker } from "@/features/portfolio/components/range-picker";
 import { WalletBar } from "@/features/portfolio/components/wallet-bar";
-import { RANGE_PRESETS, type RangePreset } from "@/features/portfolio/portfolio";
+import { hawkfiFound, RANGE_PRESETS, type RangePreset } from "@/features/portfolio/portfolio";
 import { portfolioQuery } from "@/features/portfolio/portfolio.queries";
 import { useTabSwipe } from "@/features/portfolio/tab-swipe";
 import { usePortfolio } from "@/features/portfolio/use-portfolio-view";
@@ -84,7 +84,7 @@ function PortfolioLayout() {
 
   return (
     <div className="flex h-full flex-col">
-      <WalletBar wallet={wallet} hawkfi={portfolio.hawkfi} />
+      <WalletBar wallet={wallet} hawkfi={hawkfiFound(portfolio.hawkfi)} />
       <nav ref={nav} className="flex shrink-0 overflow-x-auto border-b px-2">
         {TABS.map((tab) => (
           <Link
@@ -111,7 +111,7 @@ function PortfolioLayout() {
           </div>
         )}
         <div className={`flex min-h-0 flex-1 flex-col px-2 ${ownToolbar ? "pt-2" : ""} ${pagedTable ? "" : "pb-3.25"}`}>
-          {portfolio.hawkfi === null && (
+          {portfolio.hawkfi.status === "failed" && (
             <Notice>Could not check this wallet for HawkFi accounts, so this shows the wallet alone.</Notice>
           )}
           {running ? (

@@ -5,24 +5,24 @@ import { mergeBalances } from "./balances";
 import { loadBalances } from "./balances.server";
 import { hawkfiAccounts } from "./hawkfi.server";
 import { loadActivity, loadPortfolio, loadTransactions } from "./meteora.server";
-import { mergePortfolios, mergeTransactions } from "./portfolio";
+import { hawkfiFound, mergePortfolios, mergeTransactions } from "./portfolio";
 import { loadPrices } from "./prices.server";
 
 const Wallet = z.object({ wallet: WalletAddress, hawkfi: z.boolean().default(true) });
 
-/** Loads the wallet and, when merged in, its HawkFi accounts; the wallet's own load does not wait on the lookup. */
 async function perAccount<T>({ wallet, hawkfi }: z.infer<typeof Wallet>, load: (address: string) => Promise<T>) {
-  const first = load(wallet);
-  first.catch(() => {});
-  const found = await hawkfiAccounts(wallet);
-  const [main, others] = await Promise.all([first, Promise.all((hawkfi ? (found ?? []) : []).map(load))]);
-  return { main, others, found };
+  const loadHawkfi = async () => {
+    const lookup = await hawkfiAccounts(wallet);
+    return { lookup, others: await Promise.all((hawkfi ? hawkfiFound(lookup) : []).map(load)) };
+  };
+  const [main, { lookup, others }] = await Promise.all([load(wallet), loadHawkfi()]);
+  return { main, others, lookup };
 }
 
 export const portfolioRouter = router({
   get: viewerProcedure.input(Wallet).query(async ({ input }) => {
-    const { main, others, found } = await perAccount(input, loadPortfolio);
-    return mergePortfolios(main, others, found);
+    const { main, others, lookup } = await perAccount(input, loadPortfolio);
+    return mergePortfolios(main, others, lookup);
   }),
   activity: viewerProcedure
     .input(z.object({ position: WalletAddress }))

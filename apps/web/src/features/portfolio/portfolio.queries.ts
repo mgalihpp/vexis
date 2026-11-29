@@ -8,7 +8,6 @@ const POLL_MS = 2000;
 
 export const pricesQuery = queryOptions({ queryKey: ["prices"], queryFn: () => trpc.portfolio.prices.query() });
 
-/** `hawkfi` merges the wallet's HawkFi accounts into every tab. */
 export interface WalletView {
   wallet: string;
   hawkfi: boolean;

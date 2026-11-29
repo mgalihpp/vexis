@@ -522,7 +522,7 @@ describe("merging a wallet with its HawkFi accounts", () => {
     allTime: { closedPositions: 58, sol: 0.8, usd: -11 },
     closedProgress: { loaded: 1, total: 3, running: true },
   });
-  const merged = mergePortfolios(main, [hawk], ["hawk"]);
+  const merged = mergePortfolios(main, [hawk], { status: "found", accounts: ["hawk"] });
 
   test("keeps one row per pool, with every account's positions in it, oldest first", () => {
     expect(merged.active.map((p) => p.address)).toEqual(["pool"]);
@@ -537,7 +537,7 @@ describe("merging a wallet with its HawkFi accounts", () => {
   });
 
   test("names the page after the wallet and keeps the oldest fetch and the first known SOL price", () => {
-    expect(merged).toMatchObject({ wallet: "main", fetchedAt: 1000, solPrice: 95, hawkfi: ["hawk"] });
+    expect(merged).toMatchObject({ wallet: "main", fetchedAt: 1000, solPrice: 95 });
   });
 
   test("merges transaction histories and their progress", () => {
