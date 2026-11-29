@@ -58,8 +58,8 @@ function HawkfiToggle() {
   // No `from`, like the currency toggle, so the switch keeps the current tab.
   const navigate = useNavigate();
   return (
-    <label className="flex shrink-0 cursor-pointer items-center gap-1.5 text-xs text-muted-foreground">
-      HawkFi
+    <label className="flex shrink-0 cursor-pointer items-center gap-1.5" title="HawkFi accounts">
+      <img src="/links/hawkfi.png" alt="HawkFi" className={`size-4 rounded-full ${hawkfi ? "" : "opacity-50"}`} />
       <button
         type="button"
         role="switch"
