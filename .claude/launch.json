@@ -6,12 +6,6 @@
       "runtimeExecutable": "bun",
       "runtimeArgs": ["run", "dev:web"],
       "port": 3000
-    },
-    {
-      "name": "web-lan",
-      "runtimeExecutable": "bun",
-      "runtimeArgs": ["run", "--filter", "@vexis/web", "dev", "--host", "0.0.0.0"],
-      "port": 3000
     }
   ]
 }
