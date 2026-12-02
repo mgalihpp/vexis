@@ -80,7 +80,7 @@ function PoolSheet({ pool, siblings }: { pool: PoolView; siblings: SiblingPool[]
           <ChevronDownIcon className="size-5 text-muted-foreground" />
         </button>
       </DrawerTrigger>
-      <DrawerContent className="max-h-[85vh]">
+      <DrawerContent className="max-h-[85dvh]">
         <div className="flex items-center gap-2 border-b px-4 pt-2 pb-3">
           <PairIcons pool={pool} />
           <DrawerTitle className="text-base">{pool.name}</DrawerTitle>
