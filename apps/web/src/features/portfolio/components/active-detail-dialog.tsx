@@ -1,6 +1,8 @@
 import { ChevronDownIcon } from "lucide-react";
 import { useState } from "react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { shortAddr, solscanAccount } from "@/lib/format";
 import { type ActivePool, type ActivePosition, type Currency, poolTotals } from "../portfolio";
 import { Age, Deposits, Fees, Offsets, Pnl, RangePill, ShareButton, Tile, Withdrawals } from "./active-figures";
@@ -22,29 +24,41 @@ export function ActiveDetailDialog({
   currency: Currency;
   onShare: (target: ShareTarget) => void;
 }) {
+  const isMobile = useIsMobile();
+  const Title = isMobile ? DrawerTitle : DialogTitle;
+  // The pool header stays put while the positions scroll under it.
+  const content = pool && (
+    <>
+      <div className="shrink-0 border-b p-3.25 pr-8">
+        <Title className="sr-only">{pool.pair}</Title>
+        <PoolIdentity pool={pool} />
+      </div>
+      <div className="min-h-0 flex-1 space-y-2.5 overflow-y-auto p-3.25">
+        {pool.positions.map((position, i) => (
+          <PositionSection
+            key={position.address}
+            pool={pool}
+            position={position}
+            n={i + 1}
+            currency={currency}
+            onShare={onShare}
+          />
+        ))}
+      </div>
+    </>
+  );
+
+  if (isMobile)
+    return (
+      <Drawer open={open} onOpenChange={onOpenChange}>
+        <DrawerContent className="data-[vaul-drawer-direction=bottom]:max-h-[92dvh]">{content}</DrawerContent>
+      </Drawer>
+    );
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[92dvh] max-w-[min(52rem,calc(100vw-1.6rem))] gap-0 overflow-y-auto p-0 sm:max-w-[52rem]">
-        {pool && (
-          <>
-            <div className="border-b p-3.25 pr-8">
-              <DialogTitle className="sr-only">{pool.pair}</DialogTitle>
-              <PoolIdentity pool={pool} />
-            </div>
-            <div className="space-y-2.5 p-3.25">
-              {pool.positions.map((position, i) => (
-                <PositionSection
-                  key={position.address}
-                  pool={pool}
-                  position={position}
-                  n={i + 1}
-                  currency={currency}
-                  onShare={onShare}
-                />
-              ))}
-            </div>
-          </>
-        )}
+      <DialogContent className="flex max-h-[92dvh] max-w-[min(52rem,calc(100vw-1.6rem))] flex-col gap-0 overflow-hidden p-0 sm:max-w-[52rem]">
+        {content}
       </DialogContent>
     </Dialog>
   );
