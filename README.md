@@ -51,13 +51,13 @@ Go to http://localhost:3000 and create an account with the invite link. A wallet
 
 ## Repo layout
 
-| Folder            | Contents                                    |
-| ----------------- | ------------------------------------------- |
-| `apps/web`        | The web app                                 |
-| `apps/agents`     | Worker that sends alerts and rebalances     |
-| `apps/office`     | Worker that runs the AI agents              |
-| `packages/db`     | Database schema and queries                 |
-| `packages/shared` | Code used by more than one app              |
+| Folder            | Contents                                |
+| ----------------- | --------------------------------------- |
+| `apps/web`        | The web app                             |
+| `apps/agents`     | Worker that sends alerts and rebalances |
+| `apps/office`     | Worker that runs the AI agents          |
+| `packages/db`     | Database schema and queries             |
+| `packages/shared` | Code used by more than one app          |
 
 Before contributing, read `AGENTS.md`.
 

@@ -2,12 +2,10 @@ import type { Keypair } from "@solana/web3.js";
 import { checkManage, openMoneyChecks, storedDayCapital } from "@vexis/shared/guardrails";
 import {
   EXECUTION_FAILING,
-  type GuardrailCheck,
   Guardrails,
   isPaused,
   OFFICE_SLIPPAGE_BPS,
   PROPOSAL_PARAMS,
-  type ProposalKind,
   pauseOf,
   RiskNotes,
   rebalanceHalfWidth,
