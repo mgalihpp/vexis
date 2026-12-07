@@ -1,8 +1,8 @@
 function Bar() {
   return (
     <div className="flex items-center justify-between gap-2.5 border-b px-2 py-1.5">
-      <div className="h-7 w-28 animate-pulse rounded-md bg-card" />
-      <div className="h-7 w-24 animate-pulse rounded-md bg-card" />
+      <div className="h-7 w-28 shimmer rounded-md bg-card" />
+      <div className="h-7 w-24 shimmer rounded-md bg-card" />
     </div>
   );
 }
@@ -12,10 +12,10 @@ export function FleetSkeleton() {
   return (
     <div className="mx-auto flex max-w-[110rem] flex-col gap-5 px-4 pt-6 pb-8 md:px-6">
       <div className="flex items-center justify-between gap-3">
-        <div className="h-8 w-28 animate-pulse rounded-md bg-card" />
-        <div className="h-7 w-28 animate-pulse rounded-md bg-card" />
+        <div className="h-8 w-28 shimmer rounded-md bg-card" />
+        <div className="h-7 w-28 shimmer rounded-md bg-card" />
       </div>
-      <div className="h-64 animate-pulse rounded-lg bg-card" />
+      <div className="h-64 shimmer rounded-lg bg-card" />
       <p className="text-center text-xs text-muted-foreground">Loading agents…</p>
     </div>
   );
@@ -30,12 +30,12 @@ export function AgentPageSkeleton() {
       <div className="space-y-2 p-2">
         <div className="grid grid-cols-2 gap-2 xl:grid-cols-5">
           {[0, 1, 2, 3, 4].map((i) => (
-            <div key={i} className="h-[6rem] animate-pulse rounded-lg bg-card" />
+            <div key={i} className="h-[6rem] shimmer rounded-lg bg-card" />
           ))}
         </div>
         <div className="grid gap-2 xl:grid-cols-[1fr_2fr]">
-          <div className="h-[22rem] animate-pulse rounded-lg bg-card" />
-          <div className="h-[22rem] animate-pulse rounded-lg bg-card" />
+          <div className="h-[22rem] shimmer rounded-lg bg-card" />
+          <div className="h-[22rem] shimmer rounded-lg bg-card" />
         </div>
         <p className="text-center text-xs text-muted-foreground">Loading agent…</p>
       </div>

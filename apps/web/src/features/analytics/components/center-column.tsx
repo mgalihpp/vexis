@@ -177,7 +177,7 @@ export function ChartPanel({
           />
         </div>
         {bars === null ? (
-          <div className="min-h-0 flex-1 animate-pulse rounded-md bg-muted" />
+          <div className="min-h-0 flex-1 shimmer rounded-md bg-muted" />
         ) : (
           <CandleChart
             bars={bars}

@@ -201,7 +201,7 @@ function TransactionsSkeleton({ rows }: { rows: number }) {
         <TableRow key={i} className="hover:bg-transparent">
           {SKELETON_CELLS.map((width) => (
             <TableCell key={width} className="last:pr-3">
-              <div className={`h-4 animate-pulse rounded bg-muted ${width}`} />
+              <div className={`h-4 shimmer rounded bg-muted ${width}`} />
             </TableCell>
           ))}
         </TableRow>
