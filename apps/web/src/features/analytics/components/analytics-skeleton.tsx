@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 
 function Block({ className = "", style }: { className?: string; style?: CSSProperties }) {
-  return <div aria-hidden="true" className={`animate-pulse rounded bg-muted ${className}`} style={style} />;
+  return <div aria-hidden="true" className={`shimmer rounded bg-muted ${className}`} style={style} />;
 }
 
 function Panel({ children, className = "" }: { children: ReactNode; className?: string }) {

@@ -2,7 +2,7 @@ const ROWS = Array.from({ length: 10 }, (_, i) => i);
 const TOTALS = Array.from({ length: 6 }, (_, i) => i);
 
 function Block({ className }: { className: string }) {
-  return <div aria-hidden="true" className={`animate-pulse rounded bg-muted ${className}`} />;
+  return <div aria-hidden="true" className={`shimmer rounded bg-muted ${className}`} />;
 }
 
 export function ScreenerSkeleton() {
