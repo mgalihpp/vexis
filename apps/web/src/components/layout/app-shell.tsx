@@ -1,6 +1,7 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { MenuIcon, MonitorIcon, MoonIcon, StarIcon, SunIcon, XIcon } from "lucide-react";
 import { type ReactNode, useEffect } from "react";
+import { AnimatedNumber } from "@/components/animated-number";
 import { BtcIcon, Logo, SolIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import {
@@ -229,11 +230,11 @@ function AppFooter({ prices }: { prices: Prices }) {
     <footer className="flex h-6.5 shrink-0 items-center gap-3.25 border-t bg-background px-2 text-xs font-medium tabular-nums">
       <span className="inline-flex items-center gap-1.25 text-sky-700 dark:text-[#5ec8f0]">
         <SolIcon className="size-3.25" />
-        {prices.sol === null ? "—" : usd.format(prices.sol)}
+        {prices.sol === null ? "—" : <AnimatedNumber value={prices.sol} format={usd.format} />}
       </span>
       <span className="inline-flex items-center gap-1.25 text-amber-700 dark:text-[#f7931a]">
         <BtcIcon className="size-3.25" />
-        {prices.btc === null ? "—" : usdWhole.format(prices.btc)}
+        {prices.btc === null ? "—" : <AnimatedNumber value={prices.btc} format={usdWhole.format} />}
       </span>
       <div className="ml-auto flex items-center gap-2.5">
         {DATA_SOURCES.map((s) => (
