@@ -199,7 +199,7 @@ function BalancesSkeleton() {
           <TableRow key={i} className="hover:bg-transparent">
             {SKELETON_CELLS.map((width) => (
               <TableCell key={width} className="first:pl-3 last:pr-3">
-                <div className={`h-4 shimmer rounded bg-muted ${width}`} />
+                <div className={`h-4 skeleton-shimmer rounded bg-muted ${width}`} />
               </TableCell>
             ))}
           </TableRow>
