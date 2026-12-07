@@ -142,15 +142,15 @@ function PortfolioLayout() {
 function PortfolioSkeleton() {
   return (
     <div className="space-y-2 p-2">
-      <div className="h-11.25 shimmer rounded-md bg-card" />
+      <div className="h-11.25 skeleton-shimmer rounded-md bg-card" />
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-5">
         {[0, 1, 2, 3, 4].map((i) => (
-          <div key={i} className="h-[7.5rem] shimmer rounded-lg bg-card" />
+          <div key={i} className="h-[7.5rem] skeleton-shimmer rounded-lg bg-card" />
         ))}
       </div>
       <div className="grid gap-2 xl:grid-cols-[1fr_2fr]">
-        <div className="h-[29.5rem] shimmer rounded-lg bg-card" />
-        <div className="h-[29.5rem] shimmer rounded-lg bg-card" />
+        <div className="h-[29.5rem] skeleton-shimmer rounded-lg bg-card" />
+        <div className="h-[29.5rem] skeleton-shimmer rounded-lg bg-card" />
       </div>
       <p className="text-center text-xs text-muted-foreground">Loading positions from Meteora…</p>
     </div>

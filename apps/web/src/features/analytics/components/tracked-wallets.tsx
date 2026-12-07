@@ -225,7 +225,7 @@ function PositionDistribution({
 }) {
   const { data, isPending } = useQuery(trackedBinsQuery(pool, p.address));
   const solUsd = useQuery(pricesQuery).data?.sol ?? null;
-  if (isPending) return <div className="h-40 shimmer rounded-md bg-background/60" />;
+  if (isPending) return <div className="h-40 skeleton-shimmer rounded-md bg-background/60" />;
   if (!data?.ok) return <p className="text-xs text-loss">{data?.message ?? "The bins could not be read."}</p>;
   const xUsd = base.price ?? null;
   const yUsd = quote.price ?? null;
@@ -633,7 +633,7 @@ export function TrackedBody({ pool, base, quote }: { pool: string; base: Token; 
 
   return (
     <>
-      {!data && <div className="h-24 shimmer rounded-lg bg-background/60" />}
+      {!data && <div className="h-24 skeleton-shimmer rounded-lg bg-background/60" />}
       {data && !data.ok && <p className="text-xs text-loss">{data.message}</p>}
       {ok && data.totalWallets === 0 && <p className="text-xs text-muted-foreground">No open positions.</p>}
       {ok && data.totalWallets > 0 && (
