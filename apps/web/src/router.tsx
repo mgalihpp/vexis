@@ -124,6 +124,8 @@ export function getRouter() {
     routeTree,
     context: { queryClient },
     scrollRestoration: true,
+    // Pages scroll inside the shell's <main>, not the window; without this a new page inherits the last one's offset.
+    scrollToTopSelectors: ["#app-main"],
     defaultPreload: "intent",
     // Query decides whether a preload needs to fetch.
     defaultPreloadStaleTime: 0,

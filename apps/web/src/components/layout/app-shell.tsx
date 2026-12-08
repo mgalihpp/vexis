@@ -66,7 +66,9 @@ export function AppShell({ prices, isAdmin, children }: { prices: Prices; isAdmi
       <AppHeader isAdmin={isAdmin} />
       <NotificationWatcher />
       <FavoritesBar />
-      <main className="min-h-0 flex-1 overflow-y-auto">{children}</main>
+      <main id="app-main" className="min-h-0 flex-1 overflow-y-auto">
+        {children}
+      </main>
       <AppFooter prices={prices} />
     </div>
   );
