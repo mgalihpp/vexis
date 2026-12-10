@@ -1,5 +1,5 @@
 import { BunRuntime } from "@effect/platform-bun";
-import { Effect, Layer, Schedule } from "effect";
+import { Clock, Effect, Layer, Schedule } from "effect";
 import { AppConfig } from "./config.ts";
 import { supervised, watchdog } from "./heartbeat/heartbeat.ts";
 import { officeBookkeeper } from "./office/bookkeeper.ts";
@@ -17,12 +17,18 @@ import { Zap } from "./services/zap.ts";
 import { cycle } from "./volume/cycle.ts";
 import { prune } from "./volume/ingest.ts";
 import { screenerCycle } from "./volume/screener.ts";
+import { msUntilTick } from "./volume/spike.ts";
+
+// Volume readings are bucketed by minute; starting mid-minute keeps two ticks out of one bucket.
+const midMinute = Effect.flatMap(Clock.currentTimeMillis, (now) => Effect.sleep(msUntilTick(now)));
 
 const Runner = Layer.effectDiscard(
   Effect.gen(function* () {
     yield* Effect.logInfo("agents runner starting");
-    yield* Effect.forkScoped(supervised("cycle", cycle(), Schedule.fixed("1 minute")));
-    yield* Effect.forkScoped(supervised("screener", screenerCycle(), Schedule.fixed("1 minute")));
+    yield* Effect.forkScoped(midMinute.pipe(Effect.andThen(supervised("cycle", cycle(), Schedule.fixed("1 minute")))));
+    yield* Effect.forkScoped(
+      midMinute.pipe(Effect.andThen(supervised("screener", screenerCycle(), Schedule.fixed("1 minute")))),
+    );
     yield* Effect.forkScoped(supervised("rebalance", rebalanceCycle(), Schedule.fixed("1 minute")));
     yield* Effect.forkScoped(supervised("office-executor", officeExecutor(), Schedule.fixed("1 minute")));
     yield* Effect.forkScoped(supervised("office-monitor", officeMonitor(), Schedule.fixed("1 minute")));

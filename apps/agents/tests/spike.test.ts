@@ -1,5 +1,13 @@
 import { describe, expect, test } from "bun:test";
-import { evaluateSpike, MAX_GAP_MS, type MinuteVolume, median, volumeDelta } from "../src/volume/spike.ts";
+import {
+  evaluateSpike,
+  MAX_GAP_MS,
+  type MinuteVolume,
+  median,
+  msUntilTick,
+  TICK_OFFSET_MS,
+  volumeDelta,
+} from "../src/volume/spike.ts";
 
 const MIN = 60_000;
 const T0 = Date.UTC(2026, 0, 1);
@@ -32,6 +40,19 @@ describe("volumeDelta", () => {
   });
   test("a cumulative reset is unknown, not negative", () => {
     expect(volumeDelta(prev, { minute: T0 + MIN, cumulativeVolume: 40 })).toBeNull();
+  });
+  test("a float-noise drop is no volume, not unknown", () => {
+    const big = { minute: T0, cumulativeVolume: 43015326.35 };
+    expect(volumeDelta(big, { minute: T0 + MIN, cumulativeVolume: 43015326.35 - 2.5e-8 })).toBe(0);
+  });
+});
+
+describe("msUntilTick", () => {
+  test("lands on the offset into the next minute", () => {
+    for (const at of [T0, T0 + 1, T0 + TICK_OFFSET_MS, T0 + 59_999]) {
+      expect((at + msUntilTick(at)) % MIN).toBe(TICK_OFFSET_MS);
+      expect(msUntilTick(at)).toBeLessThan(MIN);
+    }
   });
 });
 
