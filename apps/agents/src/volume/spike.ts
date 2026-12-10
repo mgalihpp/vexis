@@ -16,6 +16,14 @@ export type Spike = {
 export const MAX_GAP_MS = 90_000;
 /** The latest reading must be this fresh, otherwise there is nothing current to judge. */
 export const STALE_MS = 120_000;
+/** The datapi's cumulative total wobbles by float noise (about 1e-14 of it); a drop this small is no volume. */
+const NOISE = 1e-9;
+const MINUTE_MS = 60_000;
+/** Volume ticks start this far into a minute, so jitter never moves a reading into a neighbouring minute's bucket. */
+export const TICK_OFFSET_MS = 30_000;
+
+/** Milliseconds from `now` to the next tick start. */
+export const msUntilTick = (now: number) => (((TICK_OFFSET_MS - now) % MINUTE_MS) + MINUTE_MS) % MINUTE_MS;
 
 export function median(values: ReadonlyArray<number>): number {
   const sorted = values.toSorted((a, b) => a - b);
@@ -26,7 +34,7 @@ export function median(values: ReadonlyArray<number>): number {
 
 /**
  * Volume traded between two cumulative readings, or null when the delta cannot be trusted: the
- * first reading of a pool, a gap longer than `MAX_GAP_MS`, or a cumulative total that went down.
+ * first reading of a pool, a gap longer than `MAX_GAP_MS`, or a cumulative total that went down by more than noise.
  */
 export function volumeDelta(
   previous: { readonly minute: number; readonly cumulativeVolume: number } | undefined,
@@ -34,7 +42,8 @@ export function volumeDelta(
 ): number | null {
   if (!previous) return null;
   if (current.minute - previous.minute > MAX_GAP_MS) return null;
-  if (current.cumulativeVolume < previous.cumulativeVolume) return null;
+  const drop = previous.cumulativeVolume - current.cumulativeVolume;
+  if (drop > 0) return drop <= previous.cumulativeVolume * NOISE ? 0 : null;
   return current.cumulativeVolume - previous.cumulativeVolume;
 }
 
